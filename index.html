@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b141a">
+  <title>WhatsApp Web on iPhone</title>
+  <style>
+    :root {
+      --bg: #0b141a;
+      --card: #111b21;
+      --card-2: #1f2c34;
+      --text: #e9edef;
+      --muted: #8696a0;
+      --green: #00a884;
+      --green-dark: #008069;
+      --border: #2a3942;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body {
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header { padding: 18px 0 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,168,132,.12); color: #6ee7c8;
+      border: 1px solid rgba(0,168,132,.3);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; letter-spacing: .01em;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    h1 { font-size: clamp(28px, 8vw, 42px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -.02em; }
+    h2 { font-size: 20px; margin: 0 0 10px; }
+    p.lead { color: var(--muted); font-size: 17px; margin: 0 0 22px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; margin: 14px 0;
+    }
+    .card.step { position: relative; }
+    .num {
+      position: absolute; top: 16px; right: 16px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--green); color: #06231d;
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    .card p { margin: 0 0 10px; }
+    .card p:last-child { margin-bottom: 0; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin: 6px 0; }
+    kbd {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-bottom-width: 2px; border-radius: 6px;
+      padding: 1px 6px; font-size: .9em; font-family: inherit;
+    }
+    .cta {
+      display: block; text-align: center; text-decoration: none;
+      background: var(--green); color: #06231d; font-weight: 800; font-size: 17px;
+      padding: 16px 18px; border-radius: 14px; margin: 16px 0 6px;
+      box-shadow: 0 8px 24px rgba(0,168,132,.2);
+    }
+    .cta:active { transform: translateY(1px); background: #22c79b; }
+    .cta small { display: block; font-weight: 600; font-size: 12px; opacity: .75; margin-top: 2px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); border-radius: 10px; padding: 10px 14px;
+      font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .btn:active { background: #2b3a43; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input[type="tel"] {
+      flex: 1 1 200px; min-width: 0;
+      background: #0b141a; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 11px 12px; font: inherit;
+    }
+    label.toggle {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 0; cursor: pointer;
+    }
+    label.toggle input { width: 22px; height: 22px; accent-color: var(--green); flex: 0 0 auto; margin-top: 1px; }
+    label.toggle.done span { color: var(--muted); text-decoration: line-through; }
+    .note { color: var(--muted); font-size: 14px; }
+    .warn { border-left: 3px solid var(--danger); }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin: 10px 0; }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { color: var(--muted); margin: 10px 0 0; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 0 8px; }
+    a { color: #6ee7c8; }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+      background: #e9edef; color: #0b141a; padding: 10px 16px; border-radius: 999px;
+      font-weight: 700; opacity: 0; pointer-events: none; transition: .2s ease; z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge"><span class="dot"></span> Works on iPhone</span>
+    <h1>WhatsApp Web,<br>on your iPhone.</h1>
+    <p class="lead">Yes — with two small tricks: make Safari serve the desktop site, then link using your phone number instead of scanning a QR code. Only one phone needed.</p>
+  </header>
+
+  <div class="card" id="checklist">
+    <h2>Your 4-step checklist</h2>
+    <p class="note">Tap each line as you finish it. Your progress stays on this device.</p>
+    <label class="toggle"><input type="checkbox" data-k="s1"><span><b>Turn on desktop mode</b> for web.whatsapp.com in Safari</span></label>
+    <label class="toggle"><input type="checkbox" data-k="s2"><span><b>Open</b> WhatsApp Web and choose “Log in with phone number”</span></label>
+    <label class="toggle"><input type="checkbox" data-k="s3"><span><b>Enter the 8-character code</b> in WhatsApp → Linked devices</span></label>
+    <label class="toggle"><input type="checkbox" data-k="s4"><span><b>Keep the Safari tab open</b> while you use it</span></label>
+  </div>
+
+  <div class="card step">
+    <span class="num">1</span>
+    <h2>Turn on “Request Desktop Website”</h2>
+    <p><b>iOS 26 or later:</b> in Safari, tap the page/Reader icon in the bottom toolbar → <kbd>⋯</kbd> → <b>Request Desktop Website</b>.</p>
+    <p><b>iOS 18 or earlier:</b> tap <kbd>aA</kbd> in the address bar → <b>Request Desktop Website</b>.</p>
+    <p class="note">Want it to stick? <b>Settings → Apps → Safari → Request Desktop Website → All Websites</b>. You can switch it off again later.</p>
+  </div>
+
+  <div class="card step">
+    <span class="num">2</span>
+    <h2>Open WhatsApp Web</h2>
+    <p>Use Safari (not the WhatsApp app). The button below opens the real WhatsApp Web site.</p>
+    <a class="cta" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Open web.whatsapp.com<small>Opens in a new Safari tab</small></a>
+    <p class="note">Landing on the App Store page? Desktop mode didn’t apply — go back to step 1.</p>
+  </div>
+
+  <div class="card step">
+    <span class="num">3</span>
+    <h2>Link with your phone number</h2>
+    <p>Under the QR code, tap <b>“Log in with phone number”</b>. Enter your number with country code (e.g. <kbd>+1 555 123 4567</kbd>). WhatsApp shows an <b>8-character code</b> on the page.</p>
+    <p>Then, in the WhatsApp app on the same iPhone:</p>
+    <ul>
+      <li><b>Settings → Linked Devices → Link a Device</b></li>
+      <li>Tap <b>“Link with phone number”</b></li>
+      <li>Enter the code from the Safari page</li>
+    </ul>
+    <p class="note" style="margin-top:12px">No second phone and no QR scan required.</p>
+    <div class="row" style="margin-top:14px">
+      <input id="phone" type="tel" inputmode="tel" placeholder="+1 555 123 4567" aria-label="Your WhatsApp number">
+      <button class="btn" id="copyPhone">Copy number</button>
+    </div>
+    <p class="note" style="margin-top:8px">Helper only — your number is never sent anywhere; it stays in this page.</p>
+  </div>
+
+  <div class="card step">
+    <span class="num">4</span>
+    <h2>Keep it alive</h2>
+    <ul>
+      <li>Leave that Safari tab open. If iOS suspends it, messages may stop arriving until you reopen it.</li>
+      <li>You can link up to <b>4 devices</b>.</li>
+      <li>Your main WhatsApp phone needs to connect at least once every <b>14 days</b>.</li>
+      <li>To log out: web.whatsapp.com → menu → <b>Log out</b>, or remove it under Linked Devices in the app.</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>Important</h2>
+    <p>This is still a browser session, not the native app. Call quality, notifications and background sync are limited by iOS. For everyday use, the WhatsApp app is more reliable — this is best when you specifically need the web layout (e.g. keyboard, multiple chats, file drag/drop).</p>
+  </div>
+
+  <details>
+    <summary>Why does a normal tab redirect to the App Store?</summary>
+    <p>WhatsApp detects a mobile browser and pushes you to the app. Desktop mode makes Safari send a desktop user-agent, so WhatsApp serves the web client instead.</p>
+  </details>
+  <details>
+    <summary>Can I use Chrome on iPhone?</summary>
+    <p>iOS Chrome uses Safari’s engine too. Safari is the safest bet because its desktop-mode toggle is reliable and easy to find.</p>
+  </details>
+  <details>
+    <summary>I already have 4 linked devices</summary>
+    <p>Unlink one first: WhatsApp → Settings → Linked Devices → tap the device → Unlink. Then link this browser.</p>
+  </details>
+
+  <footer>
+    Independent guide — not affiliated with WhatsApp. <a href="https://faq.whatsapp.com/1324084875126592" target="_blank" rel="noopener">WhatsApp’s official linking help</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#checklist input[type="checkbox"]'));
+  boxes.forEach(function (box) {
+    var key = 'waweb-' + box.dataset.k;
+    box.checked = localStorage.getItem(key) === '1';
+    sync(box);
+    box.addEventListener('change', function () {
+      localStorage.setItem(key, box.checked ? '1' : '0');
+      sync(box);
+    });
+  });
+  function sync(box) { box.closest('label').classList.toggle('done', box.checked); }
+
+  var toast = document.getElementById('toast');
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 1600);
+  }
+
+  document.getElementById('copyPhone').addEventListener('click', function () {
+    var value = document.getElementById('phone').value.trim();
+    if (!value) { showToast('Enter your number first'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(function () { showToast('Number copied'); }, function () { showToast('Copy failed'); });
+    } else {
+      var el = document.getElementById('phone');
+      el.select();
+      document.execCommand('copy');
+      showToast('Number copied');
+    }
+  });
+})();
+</script>
+</body>
+</html>
